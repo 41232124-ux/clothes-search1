@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>服飾風格搜尋平台</title>
+
+<style>
+/* 全局樣式 */
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f3f3;
+    padding: 30px;
+}
+
+/* 主容器 */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+/* 標題 */
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* 搜尋區 */
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+/* 搜尋輸入框 */
+.search-box input {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+}
+
+/* 搜尋按鈕 */
+.search-box button {
+    padding: 12px 22px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* 商品卡片區 */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+/* 單一商品卡片 */
+.card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform 0.2s;
+}
+
+/* 滑鼠懸停效果 */
+.card:hover {
+    transform: translateY(-4px);
+}
+
+/* 商品圖片 */
+.card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+/* 商品內容 */
+.card-body {
+    padding: 15px;
+}
+
+/* 商品名稱 */
+.card-body h3 {
+    margin: 0 0 8px 0;
+}
+
+/* 樣式標籤 */
+.tags {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+/* 前往賣場按鈕 */
+.card-body a {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.card-body a:hover {
+    background: #333;
+}
+
+/* Google 搜尋區 */
+.google {
+    margin-top: 30px;
+    padding-top: 15px;
+    border-top: 1px dashed #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>服飾風格飾品搜尋系統</h1>
+
+    <!-- 搜尋區 -->
+    <div class="search-box">
+        <input id="keyword" placeholder="輸入風格（美式 / 韓系 / 街頭 / 日系）">
+        <button onclick="search()">搜尋</button>
+    </div>
+
+    <!-- 商品顯示區 -->
+    <div id="results" class="cards"></div>
+
+   Google 搜尋連結區 
+    <div id="google" class="google"></div>
+</div>
+
+<script>
+// 賣場資料
+const sellers = [
+    { name: "ZETASTUDIO", styles: ["美式","韓系","飾品"], url: "https://www.zetastudio.tw/", img: "ZETA.jpg" },
+    { name: "A$AP", styles: ["美式","韓系"], url: "https://tw.shp.ee/egXdXE4", img: "A$AP.jpg" },
+    { name: "TASTEFUL_TW", styles: ["美式","韓系"], url: "https://tw.shp.ee/WHwwctK", img: "TASTEFUL.jpg" },
+    { name: "ALIFE", styles: ["韓系","飾品"], url: "https://tw.shp.ee/G8fTQFs", img: "ALIFE.jpg" },
+    { name: "FASHIONJUMP", styles: ["韓系","飾品"], url: "https://www.fjstore.co/", img: "FASHIONJUMP.jpg" },
+    { name: "MOOS", styles: ["韓系/男裝","飾品"], url: "https://tw.shp.ee/XX4RJxC", img: "MOOS.jpg" },
+    { name: "Heretics Studio", styles: ["韓系","飾品"], url: "https://tw.shp.ee/XD2GrLh", img: "HERETICS.jpg" },
+    { name: "Limelight", styles: ["韓系","飾品"], url: "https://tw.shp.ee/1Fp9ike", img: "LIMELIGHT.jpg" },
+    { name: "FUCHII", styles: ["韓系","女裝"], url: "https://www.fuchii.co/", img: "FUCHII.jpg" },
+    { name: "SUNDAY_TW", styles: ["韓系","美式","女裝","飾品"], url: "https://tw.shp.ee/Bno2xWy", img: "SUNDAY.jpg" },
+    { name: "OMOOMO", styles: ["韓系","女裝"], url: "https://tw.shp.ee/AMvfEyG", img: "OMO.jpg" },
+    { name: "LASTREETFIGHTER", styles: ["Y2K","街頭","美式","復古"], url: "https://www.lastreetfighter.com/", img: "LA.jpg" },
+    { name: "RING021", styles: ["美式","街頭"], url: "https://ringo21alex658.shoplineapp.com/", img: "RING.jpg" },
+    { name: "CFT SOUL", styles: ["日系/美式","飾品"], url: "https://www.cft-soul.com/", img: "CFT.jpg" },
+    { name: "GU", styles: ["日系/簡約/時尚","飾品"], url: "https://www.gu-global.com/tw/zh_TW/", img: "GU.jpg" },
+    { name: "NET", styles: ["日系/簡約/時尚","飾品"], url: "https://www.net-fashion.net/", img: "NET.jpg" },
+    { name: "MR.TAI", styles: ["日系","美式","復古","飾品"], url: "https://www.mrtai.com.tw/", img: "MR.jpg" },
+    { name: "88MRV_SHOP", styles: ["日系","美式","韓系","飾品"], url: "https://www.66mrv.com/", img: "88MRV.jpg" },
+];
+
+// 搜尋功能
+function search() {
+    const key = document.getElementById("keyword").value.trim(); // 取得輸入文字
+    const results = document.getElementById("results"); // 商品顯示區
+    const google = document.getElementById("google");   // Google 連結區
+
+    results.innerHTML = ""; // 清空上次結果
+    google.innerHTML = "";
+
+    // 如果沒有輸入
+    if (!key) {
+        results.innerHTML = "<p>請輸入搜尋關鍵字</p>";
+        return;
+    }
+
+    // 篩選符合風格的賣場
+    const matched = sellers.filter(s =>
+        s.styles.some(style => style.includes(key))
+    );
+
+    // 沒找到
+    if (matched.length === 0) {
+        results.innerHTML = "<p>找不到符合的賣場</p>";
+    } else {
+        // 顯示卡片
+        matched.forEach(s => {
+            results.innerHTML += `
+                <div class="card">
+                    <img src="${s.img}" alt="${s.name}">
+                    <div class="card-body">
+                        <h3>${s.name}</h3>
+                        <div class="tags">${s.styles.join(" / ")}</div>
+                        <a href="${s.url}" target="_blank">前往賣場</a>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // 顯示 Google 搜尋連結
+    const gUrl = `https://www.google.com/search?q=${encodeURIComponent(key + " 服飾")}`;
+    google.innerHTML = `
+        <strong>Google 搜尋：</strong>
+        <a href="${gUrl}" target="_blank">搜尋「${key} 服飾」</a>
+    `;
+}
+
+//按 Enter 鍵搜尋
+const keywordInput = document.getElementById("keyword");
+keywordInput.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        search(); 
+    }
+});
+
+</script>
+
+</body>
+</html>
